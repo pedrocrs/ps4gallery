@@ -2,24 +2,6 @@
 
 Aplicativo homebrew que hospeda uma galeria HTTP no PS4. A galeria agrupa fotos PNG e JPEG e vídeos MP4 pelo ID do jogo. A página permite visualizar fotos, reproduzir vídeos e baixar os arquivos originais. Use o filtro Mídia para alternar entre os tipos. A busca percorre as subpastas de cada jogo e inclui fotos com nomes iguais em pastas distintas. O catálogo é montado na abertura do aplicativo. Reinicie o app para reler a pasta. O servidor fica no processo do aplicativo e usa a porta TCP 1234.
 
-## Testar no WSL
-
-Use G++ e GNU Make. O Node.js é usado pelo teste automatizado.
-
-```bash
-make host
-demo=$(mktemp -d)
-mkdir -p "$demo/photo/NPXS20001/CUSA00001/000" "$demo/video/NPXS20001/CUSA00001/000" "$demo/CUSA00002"
-cp assets/icon0.png "$demo/photo/NPXS20001/CUSA00001/000/captura.png"
-cp assets/icon0.png "$demo/CUSA00002/outra-captura.png"
-# Para testar reprodução, copie um MP4 seu para "$demo/video/NPXS20001/CUSA00001/000".
-./build/ps4gallery-host "$demo"
-```
-
-Abra `http://127.0.0.1:1234/` no navegador do PC. Use Ctrl+C para encerrar. O servidor de teste escuta apenas em loopback por padrão. Um IPv4 de escuta pode ser passado como segundo argumento.
-
-`make test` verifica as rotas e os downloads com uma pasta temporária. Para incluir JPEG no teste, use `make test JPEG_FIXTURE=/caminho/captura.jpg`. Para testar com um MP4 real, acrescente `MP4_FIXTURE=/caminho/clipe.mp4`. Os testes precisam da porta 1234 livre.
-
 ## Gerar o PKG no WSL
 
 A instalação local usa OpenOrbis v0.5.4, Clang e LLD 22.1.2 e OpenSSL 1.1 para o empacotador. O script procura as ferramentas em `~/.local/share/ps4gallery-toolchain`. A variável `PS4GALLERY_TOOLCHAIN_DIR` permite apontar para outra pasta que tenha as mesmas subpastas `openorbis`, `llvm` e `compat`.
