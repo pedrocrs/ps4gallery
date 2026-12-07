@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>PS4 Gallery</title>
+    <link rel="stylesheet" href="/gallery.css">
+    <script src="/gallery.js" defer></script>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>PS4 Gallery</h1>
+            <p id="status" role="status">Carregando capturas…</p>
+        </header>
+        <div id="filters" hidden>
+            <label id="game-filter">Jogo <select id="games"></select></label>
+            <label>Mídia
+                <select id="media">
+                    <option value="all">Todas</option>
+                    <option value="photos">Fotos</option>
+                    <option value="videos">Vídeos</option>
+                </select>
+            </label>
+        </div>
+        <div id="gallery"></div>
+        <dialog id="video-dialog" aria-labelledby="video-title">
+            <div class="player-header">
+                <h2 id="video-title"></h2>
+                <form method="dialog"><button>Fechar</button></form>
+            </div>
+            <video id="video-player" controls playsinline preload="none"></video>
+            <p id="video-error" role="status" hidden></p>
+        </dialog>
+    </main>
+</body>
+</html>
