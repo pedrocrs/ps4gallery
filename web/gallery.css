@@ -1,0 +1,66 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    color: #f3f5fb;
+    background: #111722;
+    line-height: 1.5;
+}
+body { margin: 0; }
+main { max-width: 75rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+h1 { font-size: clamp(2rem, 6vw, 3.25rem); margin: 0; letter-spacing: -.04em; }
+h2 { margin: 2rem 0 .75rem; font-size: 1.25rem; }
+header p { margin: .25rem 0 1.25rem; color: #c1c9da; }
+#filters:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+select { margin-left: .5rem; }
+select, button { font: inherit; padding: .35rem .7rem; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.capture { background: #1c2638; border-radius: .75rem; min-width: 0; }
+.capture a { display: block; }
+.capture img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0a0f19; border-radius: .75rem .75rem 0 0; }
+.preview-error {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    text-align: center;
+    background: #0a0f19;
+    border-radius: .75rem .75rem 0 0;
+}
+.capture p { overflow-wrap: anywhere; margin: .5rem .75rem; }
+a { color: #b4ceff; }
+.download { padding: .25rem .75rem .75rem; }
+button { cursor: pointer; }
+.more { margin-top: 1rem; }
+.video-preview {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: .75rem .75rem 0 0;
+    padding: .5rem;
+    background: #0a0f19;
+    color: #b4ceff;
+}
+.video-preview:hover { background: #141e31; }
+#video-dialog {
+    box-sizing: border-box;
+    width: min(56rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: 1rem;
+    border: 1px solid #344661;
+    border-radius: .75rem;
+    color: inherit;
+    background: #1c2638;
+}
+#video-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.player-header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.player-header h2 { margin: 0; overflow-wrap: anywhere; }
+#video-player { display: block; width: 100%; max-height: 72dvh; background: #0a0f19; }
+#video-error { margin: .75rem 0 0; color: #ffd4b2; }
+:focus-visible { outline: 3px solid #95bfff; outline-offset: 3px; }
