@@ -63,3 +63,5 @@ make test JPEG_FIXTURE=/caminho/foto.jpg MP4_FIXTURE=/caminho/video.mp4
 ## Créditos
 
 A interface no console usa o código gráfico e a fonte Gontserrat distribuídos nos exemplos do OpenOrbis.
+
+O escape de sandbox usa a libjbc, de [sleirsgoevy](https://github.com/sleirsgoevy/ps4-libjbc), a partir do fork de [bucanero](https://github.com/bucanero/ps4-libjbc). Veja `third_party/libjbc/README.md` para os créditos e as mudanças locais.

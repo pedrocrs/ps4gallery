@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := host
 HOST_CXX ?= g++
 PS4_CXX ?= clang++
+PS4_CC ?= clang
 PS4_LD ?= ld.lld
 
 BUILD := build
@@ -28,9 +29,14 @@ SDK := $(abspath $(OO_PS4_TOOLCHAIN))
 PS4_BIN := $(SDK)/bin/linux
 SDK_COMMON := $(SDK)/samples/_common
 SDK_FONT := $(SDK)/samples/font
+JBC_DIR := third_party/libjbc
 PS4_FLAGS := $(COMMON_FLAGS) --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables \
 	-DPS4 -D_GNU_SOURCE -DGRAPHICS_USES_FONT -isysroot "$(SDK)" -isystem "$(SDK)/include" \
-	-isystem "$(SDK)/include/c++/v1" -I"$(SDK_COMMON)"
+	-isystem "$(SDK)/include/c++/v1" -I"$(SDK_COMMON)" -I"$(JBC_DIR)"
+# libjbc runs on our stack in kernel context and uses raw syscalls, so it needs
+# a freestanding, no-red-zone build separate from the C++ app flags.
+JBC_FLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -nostdlib \
+	-ffreestanding -mno-red-zone -isysroot "$(SDK)" -isystem "$(SDK)/include" -I"$(JBC_DIR)"
 CONTENT_ID := IV0000-BREW04504_00-PS4GALLERY000000
 PKG := $(BUILD)/$(CONTENT_ID).pkg
 PKG_TOOL = DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 \
@@ -55,7 +61,15 @@ $(PS4_BUILD)/graphics.o: Makefile | check-sdk
 	mkdir -p $(dir $@)
 	$(PS4_CXX) $(PS4_FLAGS) -c "$(SDK_COMMON)/graphics.cpp" -o $@
 
-$(PS4_BUILD)/gallery.elf: $(PS4_BUILD)/gallery.o $(PS4_BUILD)/ps4.o $(PS4_BUILD)/graphics.o
+$(PS4_BUILD)/jbc_jailbreak.o: $(JBC_DIR)/jailbreak.c $(JBC_DIR)/jailbreak.h $(JBC_DIR)/kernelrw.h $(JBC_DIR)/defs.h Makefile | check-sdk
+	mkdir -p $(dir $@)
+	$(PS4_CC) $(JBC_FLAGS) -c $< -o $@
+
+$(PS4_BUILD)/jbc_kernelrw.o: $(JBC_DIR)/kernelrw.c $(JBC_DIR)/kernelrw.h $(JBC_DIR)/defs.h Makefile | check-sdk
+	mkdir -p $(dir $@)
+	$(PS4_CC) $(JBC_FLAGS) -c $< -o $@
+
+$(PS4_BUILD)/gallery.elf: $(PS4_BUILD)/gallery.o $(PS4_BUILD)/ps4.o $(PS4_BUILD)/graphics.o $(PS4_BUILD)/jbc_jailbreak.o $(PS4_BUILD)/jbc_kernelrw.o
 	$(PS4_LD) -m elf_x86_64 -pie --script "$(SDK)/link.x" --eh-frame-hdr -L"$(SDK)/lib" \
 		-o $@ $^ -lc -lkernel -lc++ -lSceVideoOut -lSceSysmodule -lSceFreeType -lSceNetCtl "$(SDK)/lib/crt1.o"
 
@@ -79,6 +93,7 @@ verify-pkg: ps4
 	$(PKG_TOOL) sfo_listentries "$(PS4_BUILD)/verified/param.sfo" > "$(PS4_BUILD)/verified/sfo.txt"
 	grep -E '^TITLE +: .+ = PS4 Gallery$$' "$(PS4_BUILD)/verified/sfo.txt"
 	grep -E '^TITLE_ID +: .+ = BREW04504$$' "$(PS4_BUILD)/verified/sfo.txt"
+	grep -E '^CATEGORY +: .+ = gde$$' "$(PS4_BUILD)/verified/sfo.txt"
 	grep -F "$(CONTENT_ID)" "$(PS4_BUILD)/verified/sfo.txt"
 	sha256sum -c "$(PKG).sha256"
 

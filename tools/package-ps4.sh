@@ -23,15 +23,16 @@ entry() {
     "$tool" sfo_setentry "$sfo" "$1" --type "$2" --maxsize "$3" --value "$4"
 }
 entry APP_TYPE Integer 4 1
-entry APP_VER Utf8 8 '01.08'
+entry APP_VER Utf8 8 '01.09'
 entry ATTRIBUTE Integer 4 0
-entry CATEGORY Utf8 4 gd
+# gde = mini app: runs alongside an open game. gd (game) makes the PS4 close it first.
+entry CATEGORY Utf8 4 gde
 entry CONTENT_ID Utf8 48 "$content_id"
 entry DOWNLOAD_DATA_SIZE Integer 4 0
 entry SYSTEM_VER Integer 4 0
 entry TITLE Utf8 128 'PS4 Gallery'
 entry TITLE_ID Utf8 12 BREW04504
-entry VERSION Utf8 8 '01.08'
+entry VERSION Utf8 8 '01.09'
 
 "$sdk/bin/linux/create-gp4" -out pkg.gp4 --content-id="$content_id" \
     --files "eboot.bin sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module/libc.prx sce_module/libSceFios2.prx assets/fonts/Gontserrat-Regular.ttf assets/fonts/OFL.txt"

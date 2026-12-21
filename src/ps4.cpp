@@ -7,6 +7,8 @@
 #include <pthread.h>
 #include <sstream>
 
+#include <libjbc.h>
+
 #include "graphics.h"
 
 std::stringstream debugLogStream;
@@ -41,6 +43,16 @@ int main()
     FT_Face text_font {};
     if (!scene.InitFont(&title_font, font, 92) || !scene.InitFont(&text_font, font, 44)) return 1;
 
+    // Leave the mini-app sandbox so the process can read the capture folders
+    // and open a listening socket. This needs a jailbroken kernel (HEN).
+    // Without it the calls fail and the app keeps its normal, limited
+    // permissions, in which case the server usually cannot bind its port.
+    jbc_cred cred {};
+    if (jbc_get_cred(&cred) == 0) {
+        jbc_cred root = cred;
+        if (jbc_jailbreak_cred(&root) == 0) jbc_set_cred(&root);
+    }
+
     sceNetCtlInit();
     Gallery gallery;
     const bool catalog_ready = gallery.load(
@@ -49,7 +61,7 @@ int main()
         {"/user/av_contents/video", "/user/av_contents/video/NPXS20001",
          "/av_contents/video", "/av_contents/video/NPXS20001"});
     pthread_t workers[3] {};
-    char heading[] = "PS4 Gallery 1.08";
+    char heading[] = "PS4 Gallery 1.09";
     char instruction[] = "Abra o endereco no celular ou PC na mesma rede.";
     char address[48] = {};
     char status[160] = {};
